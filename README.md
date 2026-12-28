@@ -32,7 +32,9 @@ Raster und Lichtspur beginnen rechts vom Code. Der Abstand ist auf JetBrains Mon
 
 Raster und Lichtspur verwenden Editordekorationen und sind nur bei den beiden Zeile-30-Farbthemen sichtbar. Die Erweiterung ändert keine Dateien oder Einstellungen und arbeitet offline.
 
-## Pulse und Mission Control
+## Pulse, Language Radar und Mission Control
+
+Ist Pulse im Leerlauf, reagiert die Lichtspur auf **Language Radar** im aktiven Dokument. Rot steht für Übersetzungsfehler, Bernstein für Hinweise. Die Bewegungsreduktion bleibt erhalten.
 
 [Pulse](https://github.com/CodingRuo/zeile30-pulse) färbt die Lichtspuren bei Builds, Tests und Fehlern. [Mission Control](https://github.com/CodingRuo/zeile30-mission-control) ergänzt eine Seitenleiste für Arbeitsordner, Git, Skripte und lokale Ports. Beide Erweiterungen sind optional.
 

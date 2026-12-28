@@ -1,5 +1,5 @@
 const { readFileSync } = require('node:fs')
-const { ColorThemeKind, Range, StatusBarAlignment, ThemeColor, Uri, commands, languages, window, workspace } = require('vscode')
+const { ColorThemeKind, DiagnosticSeverity, Range, StatusBarAlignment, ThemeColor, Uri, commands, languages, window, workspace } = require('vscode')
 
 function selectedTheme() {
   const settings = workspace.getConfiguration()
@@ -46,8 +46,20 @@ exports.activate = context => {
   }
   let wire = circuit
   let signal = 'idle'
+  let pulse = 'idle'
   function setPulse(value) {
-    const next = Object.hasOwn(palettes, value) ? value : 'idle'
+    pulse = Object.hasOwn(palettes, value) ? value : 'idle'
+    updateSignal()
+  }
+
+  function updateSignal() {
+    const uri = window.activeTextEditor?.document.uri
+    let next = pulse
+    if (uri && pulse === 'idle') {
+      const issues = languages.getDiagnostics(uri).filter(item => item.source === 'Language Radar')
+      if (issues.some(item => item.severity <= DiagnosticSeverity.Warning)) next = 'failure'
+      else if (issues.length) next = 'build'
+    }
     if (signal === next) return
     signal = next
     const previous = animated
@@ -213,7 +225,7 @@ exports.activate = context => {
         event.affectsConfiguration('editor.fontSize') || event.affectsConfiguration('editor.lineHeight') ||
         event.affectsConfiguration('editor.letterSpacing') || event.affectsConfiguration('editor.tabSize')) refresh()
     }),
-    window.onDidChangeActiveTextEditor(refresh),
+    window.onDidChangeActiveTextEditor(() => { updateSignal(); refresh() }),
     window.onDidChangeVisibleTextEditors(refresh),
     window.onDidChangeTextEditorVisibleRanges(({ textEditor }) => {
       if (enabled) drawGrid(textEditor)
@@ -231,6 +243,7 @@ exports.activate = context => {
     }),
     window.onDidChangeTextEditorSelection(drawBeam),
     languages.onDidChangeDiagnostics(({ uris }) => {
+      if (uris.some(uri => uri.toString() === window.activeTextEditor?.document.uri.toString())) updateSignal()
       if (!enabled) return
       for (const editor of window.visibleTextEditors) {
         if (!uris.some(uri => uri.toString() === editor.document.uri.toString())) continue
@@ -239,6 +252,7 @@ exports.activate = context => {
       }
     })
   )
+  updateSignal()
   refresh()
   return { setPulse }
 }
