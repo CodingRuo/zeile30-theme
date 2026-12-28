@@ -1,0 +1,135 @@
+{
+  "name": "zeile30-theme",
+  "publisher": "zeile30",
+  "displayName": "Zeile 30",
+  "description": "Basalt & Kalkstein · Dark and light themes with file icons, UI icons, a grid and animated trails.",
+  "version": "1.4.0",
+  "license": "SEE LICENSE IN LICENSE",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "zeile30",
+    "zeile 30",
+    "basalt",
+    "kalkstein",
+    "dark",
+    "light",
+    "color-theme",
+    "file-icons",
+    "product-icons",
+    "grid",
+    "animation",
+    "pulse"
+  ],
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#100f0e",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CodingRuo/zeile30-theme.git"
+  },
+  "homepage": "https://github.com/CodingRuo/zeile30-theme#readme",
+  "bugs": {
+    "url": "https://github.com/CodingRuo/zeile30-theme/issues"
+  },
+  "main": "./extension.js",
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": true
+    }
+  },
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "themes": [
+      {
+        "label": "Zeile 30 · Basalt",
+        "uiTheme": "vs-dark",
+        "path": "./themes/basalt.json"
+      },
+      {
+        "label": "Zeile 30 · Kalkstein",
+        "uiTheme": "vs",
+        "path": "./themes/kalkstein.json"
+      }
+    ],
+    "iconThemes": [
+      {
+        "id": "zeile30-files",
+        "label": "Zeile 30",
+        "path": "./icons/files.json"
+      }
+    ],
+    "productIconThemes": [
+      {
+        "id": "zeile30-signal",
+        "label": "Zeile 30 · Signal",
+        "path": "./icons/product.json"
+      }
+    ],
+    "icons": {
+      "zeile30-mark": {
+        "description": "Zeile 30",
+        "default": {
+          "fontPath": "./icons/signal.ttf",
+          "fontCharacter": "\\e001"
+        }
+      },
+      "zeile30-ticks-0": {
+        "description": "Zeile 30 · 0/5",
+        "default": {
+          "fontPath": "./icons/signal.ttf",
+          "fontCharacter": "\\e010"
+        }
+      },
+      "zeile30-ticks-1": {
+        "description": "Zeile 30 · 1/5",
+        "default": {
+          "fontPath": "./icons/signal.ttf",
+          "fontCharacter": "\\e011"
+        }
+      },
+      "zeile30-ticks-2": {
+        "description": "Zeile 30 · 2/5",
+        "default": {
+          "fontPath": "./icons/signal.ttf",
+          "fontCharacter": "\\e012"
+        }
+      },
+      "zeile30-ticks-3": {
+        "description": "Zeile 30 · 3/5",
+        "default": {
+          "fontPath": "./icons/signal.ttf",
+          "fontCharacter": "\\e013"
+        }
+      },
+      "zeile30-ticks-4": {
+        "description": "Zeile 30 · 4/5",
+        "default": {
+          "fontPath": "./icons/signal.ttf",
+          "fontCharacter": "\\e014"
+        }
+      },
+      "zeile30-ticks-5": {
+        "description": "Zeile 30 · 5/5",
+        "default": {
+          "fontPath": "./icons/signal.ttf",
+          "fontCharacter": "\\e015"
+        }
+      }
+    }
+  }
+}

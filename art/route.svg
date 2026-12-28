@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="300 0 540 630" preserveAspectRatio="none">
+  <style>
+    @keyframes run { to { stroke-dashoffset: 500 } }
+    .light { display: none }
+    @media (prefers-reduced-motion: no-preference) {
+      .light { display: inline; animation: run 3.3s linear var(--delay, 0ms) infinite }
+    }
+  </style>
+  <defs>
+    <!-- Four pulses. Drawing from bottom to top puts the brightest point ahead of its tail. -->
+    <path id="wire" pathLength="2000" d="M450 630V574.5L437 561.5H343L330 548.5V448.5L343 435.5H557L570 448.5V485.5L583 498.5H677L690 485.5V448.5L703 435.5H797L810 422.5V322.5L797 309.5H523L510 296.5V259.5L523 246.5H737L750 233.5V196.5L737 183.5H343L330 170.5V133.5L343 120.5H677L690 107.5V70.5L677 57.5H463L450 44.5V0"/>
+    <g id="knot" stroke="#ff6327">
+      <circle r="3" fill="#ff6327" fill-opacity=".08" stroke-opacity=".62"/>
+      <circle r="1.15" fill="#ff944c" stroke="none"/>
+    </g>
+  </defs>
+  <use href="#wire" fill="none" stroke="#ed611f" stroke-opacity=".28"/>
+  <use href="#knot" x="570" y="57.5"/>
+  <use href="#knot" x="450" y="120.5"/>
+  <use href="#knot" x="630" y="183.5"/>
+  <use href="#knot" x="570" y="246.5"/>
+  <use href="#knot" x="690" y="309.5"/>
+  <use href="#knot" x="810" y="372.5"/>
+  <use href="#knot" x="450" y="435.5"/>
+  <use href="#knot" x="630" y="498.5"/>
+  <use href="#knot" x="330" y="498.5"/>
+  <use href="#knot" x="450" y="624.5"/>
+  <g class="light" fill="none" stroke="#ff551f" stroke-linecap="round" stroke-linejoin="round">
+    <use href="#wire" stroke-dasharray="90 410" stroke-width="1.3" opacity=".3"/>
+    <use href="#wire" stroke-dasharray="66 434" stroke-width="5" opacity=".11"/>
+    <use href="#wire" stroke-dasharray="60 440" stroke-width="1.6" opacity=".62"/>
+    <use href="#wire" stroke-dasharray="40 460" stroke-width="8" opacity=".08"/>
+    <use href="#wire" stroke-dasharray="34 466" stroke-width="1.6" stroke="#ff8b38"/>
+    <use href="#wire" stroke-dasharray="14 486" stroke-width="1.25" stroke="#ffecbb"/>
+    <g stroke-dasharray=".01 499.99">
+      <use href="#wire" stroke-width="19" opacity=".06"/>
+      <use href="#wire" stroke-width="13" opacity=".12"/>
+      <use href="#wire" stroke-width="9" opacity=".24"/>
+      <use href="#wire" stroke-width="6"/>
+      <use href="#wire" stroke-width="3.3" stroke="#fffada"/>
+    </g>
+  </g>
+</svg>

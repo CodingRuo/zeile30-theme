@@ -1,0 +1,89 @@
+{
+  "fonts": [
+    {
+      "id": "zeile30-signal",
+      "weight": "normal",
+      "style": "normal",
+      "src": [
+        {
+          "path": "./signal.ttf",
+          "format": "truetype"
+        }
+      ]
+    }
+  ],
+  "iconDefinitions": {
+    "explorer-view-icon": {
+      "fontCharacter": "\\e100"
+    },
+    "search-view-icon": {
+      "fontCharacter": "\\e101"
+    },
+    "source-control-view-icon": {
+      "fontCharacter": "\\e102"
+    },
+    "run-view-icon": {
+      "fontCharacter": "\\e103"
+    },
+    "extensions-view-icon": {
+      "fontCharacter": "\\e104"
+    },
+    "accounts-view-bar-icon": {
+      "fontCharacter": "\\e105"
+    },
+    "settings-view-bar-icon": {
+      "fontCharacter": "\\e106"
+    },
+    "terminal-view-icon": {
+      "fontCharacter": "\\e107"
+    },
+    "terminal": {
+      "fontCharacter": "\\e107"
+    },
+    "remote-explorer-view-icon": {
+      "fontCharacter": "\\e109"
+    },
+    "test-view-icon": {
+      "fontCharacter": "\\e10a"
+    },
+    "debug-console-view-icon": {
+      "fontCharacter": "\\e10b"
+    },
+    "split-horizontal": {
+      "fontCharacter": "\\e10c"
+    },
+    "layout-sidebar-left": {
+      "fontCharacter": "\\e10d"
+    },
+    "layout-sidebar-right": {
+      "fontCharacter": "\\e10e"
+    },
+    "layout-panel": {
+      "fontCharacter": "\\e10f"
+    },
+    "layout": {
+      "fontCharacter": "\\e110"
+    },
+    "layout-sidebar-left-off": {
+      "fontCharacter": "\\e111"
+    },
+    "layout-sidebar-right-off": {
+      "fontCharacter": "\\e112"
+    },
+    "layout-panel-off": {
+      "fontCharacter": "\\e113"
+    },
+    "bell": {
+      "fontCharacter": "\\e114"
+    },
+    "remote": {
+      "fontCharacter": "\\e115"
+    },
+    "chevron-right": {
+      "fontCharacter": "\\e116"
+    },
+    "chevron-down": {
+      "fontCharacter": "\\e117"
+    }
+  }
+}

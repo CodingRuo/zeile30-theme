@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2880" height="11">
+  <defs>
+    <pattern id="grid" patternUnits="userSpaceOnUse" width="60" height="11">
+      <path d="M0 5.5H60M30 0V11" stroke="#71350419"/>
+      <path d="M26 5.5H34M30 1.5V9.5" stroke="#71350419"/>
+      <circle cx="30" cy="5.5" r="1.35" fill="#a84b143a"/>
+    </pattern>
+  </defs>
+  <rect width="2880" height="11" fill="url(#grid)"/>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="12" viewBox="0 0 300 12">
+  <style>
+    @keyframes sweep {
+      0% { transform: translateX(4px); opacity: 0 }
+      8% { opacity: 1 }
+      70% { opacity: 1 }
+      74.24% { transform: translateX(222px); opacity: 0 }
+      100% { transform: translateX(222px); opacity: 0 }
+    }
+    @keyframes pulse {
+      0%, 100% { transform: scale(.78); opacity: .48 }
+      50% { transform: scale(1); opacity: 1 }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      #spark { animation: sweep 3.3s linear infinite }
+      #pulse { animation: pulse 2.094s ease-in-out infinite }
+    }
+  </style>
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#ffecb8"/>
+      <stop offset=".12" stop-color="#ff8327" stop-opacity=".9"/>
+      <stop offset=".36" stop-color="#ff480e" stop-opacity=".45"/>
+      <stop offset=".64" stop-color="#ff4400" stop-opacity=".1"/>
+      <stop offset="1" stop-color="#ff4200" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="wire" gradientUnits="userSpaceOnUse" x2="300">
+      <stop stop-color="#ff551f" stop-opacity="0"/>
+      <stop offset=".36" stop-color="#ff551f" stop-opacity=".85"/>
+      <stop offset=".69" stop-color="#ffad52"/>
+      <stop offset=".74" stop-color="#ffecbb"/>
+      <stop offset=".75" stop-color="#ff551f" stop-opacity=".53"/>
+      <stop offset="1" stop-color="#ff551f" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="heat">
+      <stop stop-color="#ff480e" stop-opacity="0"/>
+      <stop offset=".62" stop-color="#ff8327"/>
+      <stop offset="1" stop-color="#fffada"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 6H300" stroke="url(#wire)" stroke-width="9" opacity=".06"/>
+  <path d="M0 6H300" stroke="url(#wire)" stroke-width="4" opacity=".22"/>
+  <path d="M0 6H300" stroke="url(#wire)" stroke-width="1.25"/>
+  <g transform="translate(0 6)">
+    <g id="spark" opacity="0">
+      <rect x="-48" y="-1" width="48" height="2" rx="1" fill="url(#heat)"/>
+      <ellipse rx="15" ry="6" fill="url(#halo)"/>
+      <circle r="1.45" fill="#fffada"/>
+    </g>
+  </g>
+  <g transform="translate(222 6)">
+    <g id="pulse">
+      <ellipse rx="39" ry="7" fill="url(#halo)"/>
+      <circle r="5.45" fill="none" stroke="#ff8b38"/>
+    </g>
+    <circle r="2.55" fill="#fff6d5" stroke="#ff551f" stroke-width="1.55"/>
+  </g>
+</svg>
