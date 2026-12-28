@@ -76,20 +76,20 @@ exports.activate = context => {
     return Math.ceil((columns * cell + 12) / 60) * 60
   }
 
-  function routeStrip(range, left, height, elapsed) {
+  function routeStrip(row, left, height, elapsed) {
     const width = 840 - left
     const svg = wire.replace('viewBox="300 0 540 630"',
-      `width="${width}" height="${height}" viewBox="${left} ${range.start.line % 30 * 21} ${width} 21" style="--delay:-${elapsed}ms"`)
+      `width="${width}" height="${height}" viewBox="${left} ${row * 21} ${width} 21" style="--delay:-${elapsed}ms"`)
     const before = {
       contentIconPath: svgUri(svg),
       width: width + 'px',
       height: height + 'px',
       margin: `-${height}px -840px 0 ${left}px`
     }
-    return { range, renderOptions: { before } }
+    return { before }
   }
 
-  function drawGrid(editor) {
+  function drawGrid(editor, moved = false) {
     const { document } = editor
     const settings = workspace.getConfiguration('editor', document)
     const size = settings.get('fontSize')
@@ -103,18 +103,24 @@ exports.activate = context => {
     const animate = editor === window.activeTextEditor && beam === animated
     const previous = layouts.get(editor)
     const rows = new Map()
+    const images = new Map()
     const strips = []
     const lights = []
     // Join the current cycle when scrolling brings a new strip into view.
     const elapsed = Math.round(performance.now()) % 3300
-    let changed = false
+    // Keep the animation clock of matching strips. Only the visible layout
+    // holds images, so scrolling a long file cannot grow a document-wide cache.
+    let changed = moved
 
     for (const { start, end } of editor.visibleRanges) {
       for (let row = start.line; row <= Math.min(end.line, document.lineCount - 1); row++) {
         if (busy.has(row)) continue
         const left = gridStart(document.lineAt(row), cell, tabSize)
         if (left >= 2880) continue
-        let entry = previous?.get(row)
+        let entry = previous?.rows.get(row)
+        const x = Math.max(left, 300)
+        const phase = row % 30
+        const key = phase + ':' + x
         if (!entry || entry.left !== left) {
           changed = true
           const range = new Range(row, 0, row, 0)
@@ -125,17 +131,23 @@ exports.activate = context => {
             margin: `-11px -${2880 + left}px 0 ${left}px`
           }
           entry = { left, strip: { range, renderOptions: { before } } }
-          if (animate && left < 840) entry.light = routeStrip(range, Math.max(left, 300), height, elapsed)
+          if (animate && left < 840) {
+            const renderOptions = images.get(key) || previous?.images.get(key) || routeStrip(phase, x, height, elapsed)
+            entry.light = { range, renderOptions }
+          }
         }
         rows.set(row, entry)
         strips.push(entry.strip)
-        if (entry.light) lights.push(entry.light)
+        if (entry.light) {
+          images.set(key, entry.light.renderOptions)
+          lights.push(entry.light)
+        }
       }
     }
-    if (!changed && rows.size === previous?.size) return
+    if (!changed && rows.size === previous?.rows.size) return
     editor.setDecorations(grid, strips)
     editor.setDecorations(route, lights)
-    layouts.set(editor, rows)
+    layouts.set(editor, { rows, images })
   }
 
   function drawBeam() {
@@ -214,8 +226,7 @@ exports.activate = context => {
       const moved = contentChanges.some(c => !c.range.isSingleLine || c.text.includes('\n'))
       for (const editor of window.visibleTextEditors) {
         if (editor.document !== document) continue
-        if (moved) layouts.delete(editor)
-        drawGrid(editor)
+        drawGrid(editor, moved)
       }
     }),
     window.onDidChangeTextEditorSelection(drawBeam),

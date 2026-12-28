@@ -1,5 +1,9 @@
 # Zeile 30
 
+## 1.4.1
+
+- Beim Scrollen und Einfügen von Zeilen verwendet das Theme passende sichtbare Abschnitte der Lichtspur weiter. Dadurch startet die Animation seltener neu.
+
 ## 1.4.0
 
 - Farbige Lichtspuren für Pulse. Die bisherigen Farbschemata, Symbole und die Pausenfunktion bleiben erhalten.
