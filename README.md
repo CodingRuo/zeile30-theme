@@ -38,6 +38,8 @@ Ist Pulse im Leerlauf, reagiert die Lichtspur auf **Language Radar** im aktiven 
 
 [Pulse](https://github.com/CodingRuo/zeile30-pulse) färbt die Lichtspuren bei Builds, Tests und Fehlern. [Mission Control](https://github.com/CodingRuo/zeile30-mission-control) ergänzt eine Seitenleiste für Arbeitsordner, Git, Skripte und lokale Ports. Beide Erweiterungen sind optional.
 
+Während einer Modellanfrage von **Language Radar 2.1** leuchtet die aktive Lichtspur violett. Danach gilt wieder der aktuelle Status von Pulse oder Radar. Die Einstellungen für Bewegung bleiben erhalten.
+
 ## Lokal bauen
 
 Das Paket benötigt keine Laufzeitabhängigkeiten. Für ein eigenes VSIX mit dem [offiziellen Packwerkzeug](https://code.visualstudio.com/api/working-with-extensions/publishing-extension) im Stammordner ausführen.

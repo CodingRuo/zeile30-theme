@@ -1,5 +1,9 @@
 # Zeile 30
 
+## 1.4.3
+
+- Violette Lichtspur während einer Modellanfrage von Language Radar 2.1.
+
 ## 1.4.2
 
 - Language Radar färbt die Lichtspur bei Problemen im aktiven Dokument. Pulse hat Vorrang.

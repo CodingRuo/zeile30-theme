@@ -39,6 +39,7 @@ exports.activate = context => {
   const circuit = readFileSync(image('route').fsPath, 'utf8')
   const spark = readFileSync(image('lichtspur').fsPath, 'utf8')
   const palettes = {
+    ai: ['#9247dc', '#d2a3ff'],
     build: ['#e28b07', '#ffca41'],
     test: ['#227dec', '#62ceff'],
     success: ['#09935c', '#56edac'],
@@ -47,6 +48,7 @@ exports.activate = context => {
   let wire = circuit
   let signal = 'idle'
   let pulse = 'idle'
+  let radarAI = false
   function setPulse(value) {
     pulse = Object.hasOwn(palettes, value) ? value : 'idle'
     updateSignal()
@@ -54,8 +56,8 @@ exports.activate = context => {
 
   function updateSignal() {
     const uri = window.activeTextEditor?.document.uri
-    let next = pulse
-    if (uri && pulse === 'idle') {
+    let next = radarAI ? 'ai' : pulse
+    if (uri && next === 'idle') {
       const issues = languages.getDiagnostics(uri).filter(item => item.source === 'Language Radar')
       if (issues.some(item => item.severity <= DiagnosticSeverity.Warning)) next = 'failure'
       else if (issues.length) next = 'build'
@@ -254,5 +256,5 @@ exports.activate = context => {
   )
   updateSignal()
   refresh()
-  return { setPulse }
+  return { setPulse, setRadarAI(active) { radarAI = active === true; updateSignal() } }
 }

@@ -3,7 +3,7 @@
   "publisher": "zeile30",
   "displayName": "Zeile 30",
   "description": "Basalt & Kalkstein · Dark and light themes with file icons, UI icons, a grid and animated trails.",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "vscode": "^1.100.0"
