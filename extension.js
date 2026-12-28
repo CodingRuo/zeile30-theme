@@ -90,13 +90,17 @@ exports.activate = context => {
     return Math.ceil((columns * cell + 12) / 60) * 60
   }
 
-  function routeStrip(row, left, height, elapsed) {
+  function routeImage(row, left, height, elapsed, lines = 1) {
     const width = 840 - left
     const svg = wire.replace('viewBox="300 0 540 630"',
-      `width="${width}" height="${height}" viewBox="${left} ${row * 21} ${width} 21" style="--delay:-${elapsed}ms"`)
+      `width="${width}" height="${height * lines}" viewBox="${left} ${row * 21} ${width} ${21 * lines}" style="--delay:-${elapsed}ms"`)
+    return svgUri(svg)
+  }
+
+  function routeStrip(row, left, height, elapsed) {
     const before = {
-      contentIconPath: svgUri(svg),
-      width: width + 'px',
+      contentIconPath: routeImage(row, left, height, elapsed),
+      width: (840 - left) + 'px',
       height: height + 'px',
       margin: `-${height}px -840px 0 ${left}px`
     }
@@ -104,7 +108,7 @@ exports.activate = context => {
   }
 
   // The decoration follows the last visual line, including soft wraps.
-  function gridBelow(end, height, light) {
+  function gridBelow(end, height, light, continuation, left = 840) {
     const y = (2 - (end.line + 1) % 3) * height + 5.5
     const line = light ? '#71350419' : '#ffbb9316'
     const dot = light ? '#a84b143a' : '#ffb98748'
@@ -113,13 +117,29 @@ exports.activate = context => {
       <path d="M0 ${y}h60M26 ${y}h8M30 ${y - 4}v8" stroke="${line}"/>
       <circle cx="30" cy="${y}" r="1.35" fill="${dot}"/>
     </svg>`)
+    // The turns in route.svg sit 5px below the center of each 21px row.
+    // Overlap one pixel to cover rounding of the editor's text baseline.
+    const overlap = 1
+    const rise = continuation ? Math.round(5 * height / 21) + overlap : 0
+    const inset = Math.floor((height - 11) / 2)
+    let joinStyle = ''
+    let background = `url("${tile.toString(true)}") 0 ${inset}px repeat content-box`
+    if (continuation) {
+      const offset = overlap - ((end.line + 1) % 30) * height
+      background = `url("${continuation}") 300px ${offset}px repeat-y, ${background}`
+      // Only the trail may extend into the padding. The grid starts below it.
+      joinStyle = `margin-top: -${rise}px; padding-top: ${rise}px; `
+      if (left > 300) {
+        // Keep the overlap clear of long lines and diagnostics.
+        joinStyle += `clip-path: polygon(${left}px 0, 100% 0, 100% 100%, 0 100%, 0 ${rise}px, ${left}px ${rise}px); `
+      }
+    }
     // shortcut: VS Code has no below-line slot. Keep all sizing in the scoped
     // style so a renderer that ignores it gets only a zero-width space.
-    const inset = Math.floor((height - 11) / 2)
     const after = {
       contentText: '\u200b',
       textDecoration: 'none; position: absolute; pointer-events: none; top: 100%; left: 0; ' +
-        `width: 100vw; height: 100vh; background: url("${tile.toString(true)}") 0 ${inset}px repeat`
+        `width: 100vw; height: 100vh; ${joinStyle}background: ${background}`
     }
     return { range: new Range(end, end), renderOptions: { after } }
   }
@@ -180,12 +200,20 @@ exports.activate = context => {
       }
     }
     const last = document.lineCount - 1
-    const atEnd = editor.visibleRanges.some(range => range.end.line === last)
+    // During a line edit VS Code can still report the old visible range.
+    // Keep the tile mounted until the next visible range event.
+    const atEnd = (moved && previous?.atEnd) || editor.visibleRanges.some(range => range.end.line === last)
     if (!changed && rows.size === previous?.rows.size && previous.atEnd === atEnd) return
-    if (atEnd) strips.push(gridBelow(document.lineAt(last).range.end, height, mesh === lightMesh))
+    // Reuse a single animated tile when typing changes the last line.
+    const continuation = atEnd && animate
+      ? previous?.continuation ?? routeImage(0, 300, height, elapsed, 30).toString(true)
+      : undefined
+    if (atEnd) {
+      strips.push(gridBelow(document.lineAt(last).range.end, height, mesh === lightMesh, continuation, rows.get(last)?.left))
+    }
     editor.setDecorations(grid, strips)
     editor.setDecorations(route, lights)
-    layouts.set(editor, { rows, images, atEnd })
+    layouts.set(editor, { rows, images, atEnd, continuation })
   }
 
   function drawBeam() {

@@ -1,5 +1,9 @@
 # Zeile 30
 
+## 1.4.5
+
+- Die Lichtpunkte laufen im aktiven Editor über die letzte Zeile hinaus bis zum unteren Rand. Das funktioniert auch in leeren Dateien. Beim Pausieren bleibt das Raster sichtbar.
+
 ## 1.4.4
 
 - In Basalt und Kalkstein setzt sich das Raster unter der letzten Zeile bis zum unteren Editorrand fort. Die Lichtspuren bleiben auf den Dokumentzeilen.
