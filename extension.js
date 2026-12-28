@@ -1,6 +1,9 @@
 const { readFileSync } = require('node:fs')
 const { ColorThemeKind, DiagnosticSeverity, Range, StatusBarAlignment, ThemeColor, Uri, commands, languages, window, workspace } = require('vscode')
 
+const { editorTools } = require('./editor')
+const { projectColors } = require('./project')
+
 function selectedTheme() {
   const settings = workspace.getConfiguration()
   if (!settings.get('window.autoDetectColorScheme')) return settings.get('workbench.colorTheme')
@@ -34,6 +37,26 @@ exports.activate = context => {
   let enabled = false
   let paused = false
   let beam = animated
+  let writing, idle
+  const diagnosticRows = new WeakMap()
+  function diagnostics(document) {
+    if (diagnosticRows.has(document)) return diagnosticRows.get(document)
+    const busy = new Set()
+    const issues = new Map()
+    let radarHint = false
+    for (const item of languages.getDiagnostics(document.uri)) {
+      const row = item.range.start.line
+      busy.add(row)
+      if (item.source === 'Language Radar' && item.severity > DiagnosticSeverity.Warning) radarHint = true
+      if (item.severity === DiagnosticSeverity.Error ||
+          (item.source === 'Language Radar' && item.severity === DiagnosticSeverity.Warning)) {
+        if (!issues.has(row) || item.severity < issues.get(row).severity) issues.set(row, item)
+      }
+    }
+    const result = { busy, issues, radarHint }
+    diagnosticRows.set(document, result)
+    return result
+  }
 
   // Each image shows one line of the same 30-line circuit. A tall overlay would intercept clicks.
   const circuit = readFileSync(image('route').fsPath, 'utf8')
@@ -45,6 +68,14 @@ exports.activate = context => {
     success: ['#09935c', '#56edac'],
     failure: ['#dc1947', '#ff5a78']
   }
+  function tint(svg, [base, glow]) {
+    return svg.replace(/#(?:ff4200|ff4400|ff480e|ff551f|ff6327|ed611f)/g, base)
+      .replace(/#(?:ff8327|ff8b38|ff944c|ffad52)/g, glow)
+  }
+  const project = projectColors(context, refresh)
+  const errorLight = svgUri(tint(spark, palettes.failure).replace('viewBox="0 0 300 12"', 'viewBox="118 0 110 12"')
+    .replace('width="300"', 'width="110"')).toString(true)
+  const tools = editorTools(context, project, diagnostics, drawBeam, endWriting, errorLight)
   let wire = circuit
   let signal = 'idle'
   let pulse = 'idle'
@@ -55,13 +86,13 @@ exports.activate = context => {
   }
 
   function updateSignal() {
-    const uri = window.activeTextEditor?.document.uri
-    let next = radarAI ? 'ai' : pulse
-    if (uri && next === 'idle') {
-      const issues = languages.getDiagnostics(uri).filter(item => item.source === 'Language Radar')
-      if (issues.some(item => item.severity <= DiagnosticSeverity.Warning)) next = 'failure'
-      else if (issues.length) next = 'build'
-    }
+    const document = window.activeTextEditor?.document
+    // File-local errors have a precise marker. Keep workspace task signals for builds and tests.
+    const local = document && diagnostics(document)
+    let next = pulse
+    if (radarAI) next = 'ai'
+    else if (pulse === 'failure' && local?.issues.size) next = 'idle'
+    else if (pulse === 'idle' && local?.radarHint && !local.issues.size) next = 'build'
     if (signal === next) return
     signal = next
     const previous = animated
@@ -69,11 +100,8 @@ exports.activate = context => {
       wire = circuit
       animated = original
     } else {
-      const [base, glow] = palettes[next]
-      const tint = svg => svg.replace(/#(?:ff4200|ff4400|ff480e|ff551f|ff6327|ed611f)/g, base)
-        .replace(/#(?:ff8327|ff8b38|ff944c|ffad52)/g, glow)
-      wire = tint(circuit)
-      animated = trail(svgUri(tint(spark)))
+      wire = tint(circuit, palettes[next])
+      animated = trail(svgUri(tint(spark, palettes[next])))
     }
     refresh()
     if (previous !== original) previous.dispose()
@@ -154,8 +182,9 @@ exports.activate = context => {
     const cell = size * 0.62 + settings.get('letterSpacing')
     const mesh = window.activeColorTheme.kind === ColorThemeKind.Light ? lightMesh : darkMesh
     const tabSize = editor.options.tabSize
-    const busy = new Set(languages.getDiagnostics(document.uri).map(d => d.range.start.line))
-    const animate = editor === window.activeTextEditor && beam === animated
+    const { busy } = diagnostics(document)
+    const dim = writing === editor
+    const animate = !dim && editor === window.activeTextEditor && beam === animated
     const previous = layouts.get(editor)
     const rows = new Map()
     const images = new Map()
@@ -185,6 +214,7 @@ exports.activate = context => {
             height: '11px',
             margin: `-11px -${2880 + left}px 0 ${left}px`
           }
+          if (dim) before.textDecoration = 'none; opacity: .27'
           entry = { left, strip: { range, renderOptions: { before } } }
           if (animate && left < 840) {
             const renderOptions = images.get(key) || previous?.images.get(key) || routeStrip(phase, x, height, elapsed)
@@ -209,11 +239,13 @@ exports.activate = context => {
       ? previous?.continuation ?? routeImage(0, 300, height, elapsed, 30).toString(true)
       : undefined
     if (atEnd) {
-      strips.push(gridBelow(document.lineAt(last).range.end, height, mesh === lightMesh, continuation, rows.get(last)?.left))
+      const below = gridBelow(document.lineAt(last).range.end, height, mesh === lightMesh, continuation, rows.get(last)?.left)
+      if (dim) below.renderOptions.after.textDecoration += '; opacity: .27'
+      strips.push(below)
     }
     editor.setDecorations(grid, strips)
     editor.setDecorations(route, lights)
-    layouts.set(editor, { rows, images, atEnd, continuation })
+    layouts.set(editor, { rows, images, atEnd, continuation, height })
   }
 
   function drawBeam() {
@@ -228,7 +260,7 @@ exports.activate = context => {
         meter += '$(zeile30-ticks-' + level + ')'
       }
     }
-    const button = !control.command ? '' : beam === animated ? '$(debug-pause)' : '$(play)'
+    const button = !control.command || writing ? '' : beam === animated ? '$(debug-pause)' : '$(play)'
     const text = '$(zeile30-mark)  ' + meter + '  ' + button
     if (text !== control.text) control.text = text
     if (!editor) return
@@ -236,7 +268,8 @@ exports.activate = context => {
     const row = selection.active.line
     if (row >= document.lineCount) return
     // Leave room for inline diagnostics such as Error Lens.
-    const occupied = languages.getDiagnostics(document.uri).some(d => d.range.start.line === row)
+    const marked = tools.render(editor, layouts.get(editor), beam === animated)
+    const occupied = marked || diagnostics(document).busy.has(row)
     const end = document.lineAt(row).range.end
     editor.setDecorations(beam, occupied ? [] : [new Range(end, end)])
   }
@@ -244,6 +277,11 @@ exports.activate = context => {
   function refresh() {
     const theme = selectedTheme()
     enabled = themes.some(t => t.label === theme)
+    if (!enabled) {
+      writing = undefined
+      clearTimeout(idle)
+    }
+    tools.enable(enabled)
     const reduced = workspace.getConfiguration('workbench').get('reduceMotion') === 'on'
     const previous = beam
     beam = paused || reduced ? still : animated
@@ -266,7 +304,47 @@ exports.activate = context => {
     drawBeam()
   }
 
+  function endWriting() {
+    clearTimeout(idle)
+    const editor = writing
+    writing = undefined
+    tools.reset()
+    if (!enabled || !editor || !window.visibleTextEditors.includes(editor)) return
+    updateSignal()
+    layouts.delete(editor)
+    drawGrid(editor)
+    tools.select(editor)
+  }
+
+  function edit({ document, contentChanges }) {
+    if (!enabled || !contentChanges.length) return
+    const editor = window.activeTextEditor
+    if (editor?.document === document) {
+      if (tools.focus) {
+        clearTimeout(idle)
+        idle = setTimeout(endWriting, 1500)
+        if (writing !== editor) {
+          writing = editor
+          tools.startWriting()
+          layouts.delete(editor)
+          drawGrid(editor)
+          drawBeam()
+        }
+      } else {
+        tools.reset()
+        tools.select(editor)
+      }
+    }
+    // Decorations track single-line edits automatically while the grid is dim.
+    // Rebuild only for structural edits or a second visible editor on the same document.
+    const moved = contentChanges.some(c => !c.range.isSingleLine || c.text.includes('\n'))
+    for (const visible of window.visibleTextEditors) {
+      if (visible.document === document && (visible !== writing || moved)) drawGrid(visible, moved)
+    }
+  }
+
   context.subscriptions.push(
+    { dispose() { clearTimeout(idle) } },
     grid, route, original, still, control,
     { dispose() { if (animated !== original) animated.dispose() } },
     commands.registerCommand('zeile30.toggleMotion', () => {
@@ -279,34 +357,47 @@ exports.activate = context => {
         event.affectsConfiguration('editor.fontSize') || event.affectsConfiguration('editor.lineHeight') ||
         event.affectsConfiguration('editor.letterSpacing') || event.affectsConfiguration('editor.tabSize')) refresh()
     }),
-    window.onDidChangeActiveTextEditor(() => { updateSignal(); refresh() }),
-    window.onDidChangeVisibleTextEditors(refresh),
+    window.onDidChangeActiveTextEditor(editor => {
+      clearTimeout(idle)
+      writing = undefined
+      tools.reset()
+      updateSignal()
+      refresh()
+      tools.select(editor)
+    }),
+    window.onDidChangeVisibleTextEditors(editors => {
+      for (const editor of editors) diagnosticRows.delete(editor.document)
+      refresh()
+    }),
     window.onDidChangeTextEditorVisibleRanges(({ textEditor }) => {
-      if (enabled) drawGrid(textEditor)
+      if (!enabled) return
+      drawGrid(textEditor)
+      if (textEditor === window.activeTextEditor && tools.tracing) drawBeam()
     }),
     window.onDidChangeTextEditorOptions(({ textEditor }) => {
-      if (enabled) drawGrid(textEditor)
-    }),
-    workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
-      if (!enabled || !contentChanges.length) return
-      const moved = contentChanges.some(c => !c.range.isSingleLine || c.text.includes('\n'))
-      for (const editor of window.visibleTextEditors) {
-        if (editor.document !== document) continue
-        drawGrid(editor, moved)
-      }
-    }),
-    window.onDidChangeTextEditorSelection(drawBeam),
-    languages.onDidChangeDiagnostics(({ uris }) => {
-      if (uris.some(uri => uri.toString() === window.activeTextEditor?.document.uri.toString())) updateSignal()
       if (!enabled) return
+      layouts.delete(textEditor)
+      drawGrid(textEditor)
+      if (textEditor === window.activeTextEditor) drawBeam()
+    }),
+    workspace.onDidChangeTextDocument(edit),
+    window.onDidChangeTextEditorSelection(({ textEditor }) => tools.select(textEditor)),
+    languages.onDidChangeDiagnostics(({ uris }) => {
+      const changed = new Set(uris.map(uri => uri.toString()))
       for (const editor of window.visibleTextEditors) {
-        if (!uris.some(uri => uri.toString() === editor.document.uri.toString())) continue
+        if (!changed.has(editor.document.uri.toString())) continue
+        diagnosticRows.delete(editor.document)
+        if (!enabled || editor === writing) continue
         drawGrid(editor)
-        if (editor === window.activeTextEditor) drawBeam()
+        if (editor === window.activeTextEditor) {
+          updateSignal()
+          tools.select(editor)
+        }
       }
     })
   )
   updateSignal()
   refresh()
-  return { setPulse, setRadarAI(active) { radarAI = active === true; updateSignal() } }
+  tools.select(window.activeTextEditor)
+  return { ...project, setPulse, setRadarAI(active) { radarAI = active === true; updateSignal() } }
 }

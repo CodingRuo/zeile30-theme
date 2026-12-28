@@ -2,8 +2,8 @@
   "name": "zeile30-theme",
   "publisher": "zeile30",
   "displayName": "Zeile 30",
-  "description": "Basalt & Kalkstein · Dark and light themes with file icons, UI icons, a grid and animated trails.",
-  "version": "1.4.5",
+  "description": "Basalt & Kalkstein · Aufrufspuren, Schreibfokus, Fehlerpfade, Git-Review und Projektfarben mit animiertem Raster und Icons.",
+  "version": "2.0.0",
   "license": "SEE LICENSE IN LICENSE",
   "engines": {
     "vscode": "^1.100.0"
@@ -54,6 +54,19 @@
     "onStartupFinished"
   ],
   "contributes": {
+    "commands": [
+      { "command": "zeile30.theme.menu", "category": "Zeile 30", "title": "Theme-Aktionen" },
+      { "command": "zeile30.theme.follow", "category": "Zeile 30", "title": "Aufrufspur anzeigen" },
+      { "command": "zeile30.theme.problem", "category": "Zeile 30", "title": "Fehlerpfad anzeigen" },
+      { "command": "zeile30.theme.review", "category": "Zeile 30", "title": "Git-Review starten oder weiterschalten" },
+      { "command": "zeile30.theme.project", "category": "Zeile 30", "title": "Projektfarbe wählen" },
+      { "command": "zeile30.theme.focus", "category": "Zeile 30", "title": "Schreibfokus umschalten" }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "zeile30.theme.menu", "when": "editorTextFocus && zeile30.theme.enabled", "group": "navigation@98" }
+      ]
+    },
     "themes": [
       {
         "label": "Zeile 30 · Basalt",

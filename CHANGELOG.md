@@ -1,5 +1,9 @@
 # Zeile 30
 
+## 2.0.0
+
+- Aufrufspur mit Circuit, automatischer Schreibfokus, zeilenbezogene Fehlerpfade, Git-Review und manuelle Projektfarben. Die Aufrufsuche pausiert beim Tippen.
+
 ## 1.4.5
 
 - Die Lichtpunkte laufen im aktiven Editor über die letzte Zeile hinaus bis zum unteren Rand. Das funktioniert auch in leeren Dateien. Beim Pausieren bleibt das Raster sichtbar.
