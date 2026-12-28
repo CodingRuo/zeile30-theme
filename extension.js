@@ -103,6 +103,27 @@ exports.activate = context => {
     return { before }
   }
 
+  // The decoration follows the last visual line, including soft wraps.
+  function gridBelow(end, height, light) {
+    const y = (2 - (end.line + 1) % 3) * height + 5.5
+    const line = light ? '#71350419' : '#ffbb9316'
+    const dot = light ? '#a84b143a' : '#ffb98748'
+    const tile = svgUri(`<svg xmlns="http://www.w3.org/2000/svg" width="60" height="${3 * height}">
+      <path d="M30 0v11M30 ${height}v11M30 ${height * 2}v11" stroke="#bf7f4421"/>
+      <path d="M0 ${y}h60M26 ${y}h8M30 ${y - 4}v8" stroke="${line}"/>
+      <circle cx="30" cy="${y}" r="1.35" fill="${dot}"/>
+    </svg>`)
+    // shortcut: VS Code has no below-line slot. Keep all sizing in the scoped
+    // style so a renderer that ignores it gets only a zero-width space.
+    const inset = Math.floor((height - 11) / 2)
+    const after = {
+      contentText: '\u200b',
+      textDecoration: 'none; position: absolute; pointer-events: none; top: 100%; left: 0; ' +
+        `width: 100vw; height: 100vh; background: url("${tile.toString(true)}") 0 ${inset}px repeat`
+    }
+    return { range: new Range(end, end), renderOptions: { after } }
+  }
+
   function drawGrid(editor, moved = false) {
     const { document } = editor
     const settings = workspace.getConfiguration('editor', document)
@@ -158,10 +179,13 @@ exports.activate = context => {
         }
       }
     }
-    if (!changed && rows.size === previous?.rows.size) return
+    const last = document.lineCount - 1
+    const atEnd = editor.visibleRanges.some(range => range.end.line === last)
+    if (!changed && rows.size === previous?.rows.size && previous.atEnd === atEnd) return
+    if (atEnd) strips.push(gridBelow(document.lineAt(last).range.end, height, mesh === lightMesh))
     editor.setDecorations(grid, strips)
     editor.setDecorations(route, lights)
-    layouts.set(editor, { rows, images })
+    layouts.set(editor, { rows, images, atEnd })
   }
 
   function drawBeam() {

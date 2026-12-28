@@ -28,7 +28,7 @@ Vier Lichtpunkte laufen im aktiven Editor über eine Strecke aus 30 Zeilen. Sie 
 
 Ein Klick auf das **Zeile-30-Logo unten links** pausiert beide Animationen für das aktuelle Fenster. Ein weiterer Klick startet sie wieder. Bei aktivierter Bewegungsreduktion bleibt die Spur ruhig. Die 30 Striche neben dem Logo zeigen die Cursorposition im Dokument vom Anfang bis zum Ende.
 
-Raster und Lichtspur beginnen rechts vom Code. Der Abstand ist auf JetBrains Mono abgestimmt. Bei langen Zeilen oder Diagnosen setzt sie aus. In schmalen Fenstern können Teile der Strecke außerhalb des sichtbaren Bereichs liegen. Bei Zeilenumbruch und eingefalteten Bereichen folgt das Raster den Zeilennummern der Datei.
+Raster und Lichtspur beginnen rechts vom Code. Unter der letzten Zeile läuft das Raster ohne Animation bis zum unteren Editorrand weiter. Der Abstand ist auf JetBrains Mono abgestimmt. Bei langen Zeilen oder Diagnosen setzt die Lichtspur aus. In schmalen Fenstern können Teile der Strecke außerhalb des sichtbaren Bereichs liegen. Bei Zeilenumbruch und eingefalteten Bereichen folgt das Raster den Zeilennummern der Datei.
 
 Raster und Lichtspur verwenden Editordekorationen und sind nur bei den beiden Zeile-30-Farbthemen sichtbar. Die Erweiterung ändert keine Dateien oder Einstellungen und arbeitet offline.
 

@@ -1,5 +1,9 @@
 # Zeile 30
 
+## 1.4.4
+
+- In Basalt und Kalkstein setzt sich das Raster unter der letzten Zeile bis zum unteren Editorrand fort. Die Lichtspuren bleiben auf den Dokumentzeilen.
+
 ## 1.4.3
 
 - Violette Lichtspur während einer Modellanfrage von Language Radar 2.1.
