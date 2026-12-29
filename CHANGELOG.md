@@ -1,5 +1,10 @@
 # Zeile 30
 
+## 2.0.1
+
+- Alle sichtbaren Zeilen und die Fläche unter dem Dateiende teilen sich eine Animation. Beim Scrollen ändern sich nur die sichtbaren Ausschnitte.
+- Raster, Lichtspuren, Editoraktionen und Markierungen sind getrennt. Der Schreibfokus hat einen gemeinsamen Zustand.
+
 ## 2.0.0
 
 - Aufrufspur mit Circuit, automatischer Schreibfokus, zeilenbezogene Fehlerpfade, Git-Review und manuelle Projektfarben. Die Aufrufsuche pausiert beim Tippen.

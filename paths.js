@@ -1,4 +1,5 @@
-const { commands, extensions, Range, Uri } = require('vscode')
+const { commands, extensions, Range, window } = require('vscode')
+const { svgUri } = require('./motion')
 
 function callAt(editor) {
   if (editor.selections.length !== 1 || !editor.selection.isSingleLine) return
@@ -28,6 +29,13 @@ async function definition(document, call) {
   const range = target.targetSelectionRange || target.range || target.targetRange
   if (!uri || !range || range.contains(call.range.start) && uri.toString() === document.uri.toString()) return
   return { uri, range }
+}
+
+function jump(editor, target) {
+  if (!editor || target.kind !== 'call') return
+  if (target.uri.toString() !== editor.document.uri.toString()) return commands.executeCommand('editor.action.revealDefinition')
+  const pos = target.range.start
+  return window.showTextDocument(editor.document, { viewColumn: editor.viewColumn, selection: new Range(pos, pos) })
 }
 
 // Anchor one pointer-transparent image to the upper line. All coordinates
@@ -74,7 +82,7 @@ function connection(editor, layout, from, to, color, animate) {
       '<use href="#p" stroke-width="7" stroke-dasharray=".1 999.9"/>' +
       '<use href="#p" stroke-width="4" stroke="#fff9d8" stroke-dasharray=".1 999.9"/></g>' : '') +
     '</g><g fill="' + color + '">' + dot(start, top) + dot(end, bottom) + '</g></svg>'
-  const url = Uri.parse('data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64')).toString(true)
+  const url = svgUri(svg).toString(true)
   const before = {
     contentText: '\u200b',
     textDecoration: 'none; position:absolute; pointer-events:none; left:0; top:0; width:' + width + 'px; height:' +
@@ -83,4 +91,4 @@ function connection(editor, layout, from, to, color, animate) {
   return { range: new Range(low, 0, low, 0), renderOptions: { before } }
 }
 
-module.exports = { callAt, definition, connection }
+module.exports = { callAt, definition, jump, connection }

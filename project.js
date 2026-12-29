@@ -1,4 +1,4 @@
-const { ConfigurationTarget, EventEmitter, commands, window, workspace } = require('vscode')
+const { ColorThemeKind, StatusBarAlignment, ConfigurationTarget, EventEmitter, commands, window, workspace } = require('vscode')
 
 const palettes = [
   { label: 'Lokal', detail: 'Mint', dark: ['#10241f', '#193c31', '#80e3bf'], light: ['#e1f4ec', '#cfecdf', '#076549'] },
@@ -94,4 +94,20 @@ function projectColors(context, update) {
   return { getProject: get, onDidChangeProject: changed.event }
 }
 
-module.exports = { projectColors }
+function projectBadge(context, project) {
+  const badge = window.createStatusBarItem('zeile30.project', StatusBarAlignment.Left, 998)
+  badge.name = 'Zeile 30 · Projektfarbe'
+  badge.command = 'zeile30.theme.project'
+  context.subscriptions.push(badge)
+  return function update(enabled) {
+    const current = project.getProject()
+    if (!enabled || !current) return badge.hide()
+    const theme = window.activeColorTheme.kind === ColorThemeKind.Light ? 'light' : 'dark'
+    badge.text = '$(circle-filled) ' + current.name
+    badge.color = palettes[current.index][theme][2]
+    badge.tooltip = 'Manuelle Projektfarbe · ' + current.name + ' · Zum Ändern klicken'
+    badge.show()
+  }
+}
+
+module.exports = { projectColors, projectBadge }

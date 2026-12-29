@@ -1,4 +1,4 @@
-const { extensions, workspace } = require('vscode')
+const { Range, extensions, workspace } = require('vscode')
 
 // Context lines can join several independent edits in a single Git hunk.
 // Keep their actual positions in the new file, including deletion-only edits.
@@ -51,4 +51,12 @@ async function review(document) {
   return blocks.length ? { blocks, repo } : 'Keine Textänderungen gegenüber HEAD gefunden.'
 }
 
-module.exports = { review, changes }
+// A deletion can be anchored just past the last line of the new file.
+function blockRange(doc, block) {
+  const last = doc.lineCount - 1
+  const first = doc.lineAt(Math.min(last, block.row)).range
+  const end = doc.lineAt(Math.min(last, block.row + Math.max(0, block.added - 1))).range
+  return new Range(first.start, end.end)
+}
+
+module.exports = { review, changes, blockRange }
